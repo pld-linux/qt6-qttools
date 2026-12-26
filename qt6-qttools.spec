@@ -50,7 +50,7 @@
 %bcond_with	avx				# use AVX instructions (Intel since Sandy Bridge, AMD since Bulldozer)
 %bcond_with	avx2				# use AVX2 instructions (Intel since Haswell)
 # -- build system
-%bcond_without	samurai				# use ninja instead of samurai
+%bcond_with	samurai				# use ninja instead of samurai
 %bcond_with	bootstrap			# bootstrap build
 
 %if %{with bootstrap}
@@ -113,8 +113,8 @@
 %undefine	with_openxr
 %endif
 
-Summary:	Qt6 Library
-Summary(pl.UTF-8):	Biblioteka Qt6
+Summary:	Development tools for Qt 6
+Summary(pl.UTF-8):	Narzędzia programistyczne dla Qt 6
 Name:		qt6-qttools
 Version:	6.12.1
 Release:	1
@@ -122,13 +122,6 @@ License:	LGPL v3 or GPL v2 or GPL v3 or commercial
 Group:		X11/Libraries
 Source0:	https://download.qt.io/official_releases/qt/6.12/%{version}/submodules/qttools-everywhere-src-%{version}.tar.xz
 # Source0-md5:	30152f22cee58785095ce402852893f4
-Patch0:		system-cacerts.patch
-Patch3:		no-implicit-sse2.patch
-Patch4:		x32.patch
-Patch6:		qtquick3d-6.6.2-gcc14.patch
-Patch7:		glib2.78-glibc2.43.patch
-Patch8:		qdoc-clang22.patch
-Patch9:		qdoc-clang23.patch
 URL:		https://www.qt.io/
 %{?with_directfb:BuildRequires:	DirectFB-devel}
 BuildRequires:	EGL-devel
@@ -252,7 +245,20 @@ BuildRequires:	xorg-lib-libxkbcommon-x11-devel >= 0.9.0
 BuildRequires:	xz
 BuildRequires:	zlib-devel >= 1.0.8
 BuildRequires:	zstd-devel >= 1.3
-%{?with_bootstrap:BuildConflicts:	Qt6Core}
+BuildRequires:	Qt6Core-devel
+BuildRequires:	Qt6Concurrent-devel
+BuildRequires:	Qt6DBus-devel
+BuildRequires:	Qt6Qml-devel
+BuildRequires:	Qt6Widgets-devel
+BuildRequires:	qt6-build
+# androiddeployqt,androidtestrunner: Core
+# pixeltool: Core, Gui, Widgets
+# qtdiag: Core Gui Network OpenGL Widgets
+# qtpaths: Core
+# qtplugininfo: Core
+Requires:	Qt6Core = %{version}
+Requires:	Qt6Gui = %{version}
+Requires:	Qt6Widgets = %{version}
 BuildRoot:	%{tmpdir}/%{name}-%{version}-root-%(id -u -n)
 
 %define		_enable_debug_packages	0
@@ -262,32 +268,13 @@ BuildRoot:	%{tmpdir}/%{name}-%{version}-root-%(id -u -n)
 %define		qt6dir		%{_libdir}/qt6
 
 %description
-Qt is a software toolkit for developing applications.
-
-%description -l pl.UTF-8
-Qt to programowy toolkit do tworzenia aplikacji.
-
-%package -n qt6-qttools
-Summary:	Development tools for Qt 6
-Summary(pl.UTF-8):	Narzędzia programistyczne dla Qt 6
-Group:		X11/Libraries
-# androiddeployqt,androidtestrunner: Core
-# pixeltool: Core, Gui, Widgets
-# qtdiag: Core Gui Network OpenGL Widgets
-# qtpaths: Core
-# qtplugininfo: Core
-Requires:	Qt6Core = %{version}
-Requires:	Qt6Gui = %{version}
-Requires:	Qt6Widgets = %{version}
-
-%description -n qt6-qttools
 Qt is a cross-platform application and UI framework. Using Qt, you can
 write web-enabled applications once and deploy them across desktop,
 mobile and embedded systems without rewriting the source code.
 
 This package contains additional tools for building Qt applications.
 
-%description -n qt6-qttools -l pl.UTF-8
+%description
 Qt to wieloplatformowy szkielet aplikacji i interfejsów użytkownika.
 Przy użyciu Qt można pisać aplikacje powiązane z WWW i wdrażać je w
 systemach biurkowych, przenośnych i wbudowanych bez przepisywania kodu
@@ -412,30 +399,30 @@ This package contains Qt6 Declarative tools.
 %description -n qt6-qtdeclarative -l pl.UTF-8
 Ten pakiet zawiera narzędzia Qt6 Declarative.
 
-%package -n qt6-qttools-doc
+%package doc
 Summary:	Qt6 Tools documentation in HTML format
 Summary(pl.UTF-8):	Dokumentacja do narzędzi Qt6 w formacie HTML
 Group:		X11/Development/Libraries
 Requires:	qt6-doc-common = %{version}
 BuildArch:	noarch
 
-%description -n qt6-qttools-doc
+%description doc
 Qt6 Tools documentation in HTML format.
 
-%description -n qt6-qttools-doc -l pl.UTF-8
+%description doc -l pl.UTF-8
 Dokumentacja do narzędzi Qt6 w formacie HTML.
 
-%package -n qt6-qttools-doc-qch
+%package doc-qch
 Summary:	Qt6 Tools documentation in QCH format
 Summary(pl.UTF-8):	Dokumentacja do narzędzi Qt6 w formacie QCH
 Group:		X11/Development/Libraries
 Requires:	qt6-doc-common = %{version}
 BuildArch:	noarch
 
-%description -n qt6-qttools-doc-qch
+%description doc-qch
 Qt6 Tools documentation in QCH format.
 
-%description -n qt6-qttools-doc-qch -l pl.UTF-8
+%description doc-qch -l pl.UTF-8
 Dokumentacja do narzędzi Qt6 w formacie QCH.
 
 %package -n Qt63D
@@ -3661,35 +3648,6 @@ Common part of Qt6 documentation, global for all components.
 Część wspólna dokumentacji do Qt6 ("global", dla wszystkich
 elementów).
 
-%package doc
-Summary:	Qt6 application framework base components documentation in HTML format
-Summary(pl.UTF-8):	Dokumentacja podstawowych komponentów szkieletu aplikacji Qt6 w formacie HTML
-Group:		Documentation
-Requires:	qt6-doc-common = %{version}
-BuildArch:	noarch
-
-%description doc
-Qt6 application framework base components documentation in HTML
-format.
-
-%description doc -l pl.UTF-8
-Dokumentacja podstawowych komponentów szkieletu aplikacji Qt6 w
-formacie HTML.
-
-%package doc-qch
-Summary:	Qt6 application framework base components documentation in QCH format
-Summary(pl.UTF-8):	Dokumentacja podstawowych komponentów szkieletu aplikacji Qt6 w formacie QCH
-Group:		Documentation
-Requires:	qt6-doc-common = %{version}
-BuildArch:	noarch
-
-%description doc-qch
-Qt6 application framework base components documentation in QCH format.
-
-%description doc-qch -l pl.UTF-8
-Dokumentacja podstawowych komponentów szkieletu aplikacji Qt6 w
-formacie QCH.
-
 %package examples
 Summary:	Examples for Qt6 application framework base components
 Summary(pl.UTF-8):	Przykłady do podstawowych komponentów szkieletu aplikacji Qt6
@@ -3721,55 +3679,16 @@ narzędzia.
 
 %prep
 %setup -q -n qttools-everywhere-src-%{version}
-%patch -P0 -p1
-%patch -P3 -p1
-%patch -P4 -p1
-%patch -P6 -p1 -d qtquick3d
-%patch -P7 -p1
-%patch -P8 -p1
-%patch -P9 -p1 -d qttools
-
-%{__sed} -i -e 's,usr/X11R6/,usr/,g' qtbase/mkspecs/linux-g++-64/qmake.conf
-
-# change QMAKE FLAGS to build
-%{__sed} -i -e '
-	s|^\(QMAKE_CC *\)=.*gcc|\1= %{__cc}|;
-	s|^\(QMAKE_CXX *\)=.*g++|\1= %{__cxx}|;
-	' qtbase/mkspecs/common/g++-base.conf
-%{__sed} -i -e '
-	s|^\(QMAKE_CFLAGS_RELEASE_WITH_DEBUGINFO *\)+=.*|\1+= %{rpmcppflags} %{rpmcflags} -g|;
-	s|^\(QMAKE_CXXFLAGS_RELEASE_WITH_DEBUGINFO *\)+=.*|\1+= %{rpmcppflags} %{rpmcxxflags} -g|;
-	s|^\(QMAKE_CFLAGS_RELEASE *\)+=.*|\1+= %{rpmcppflags} %{rpmcflags}|;
-	s|^\(QMAKE_CXXFLAGS_RELEASE *\)+=.*|\1+= %{rpmcppflags} %{rpmcxxflags}|;
-	s|^\(QMAKE_CFLAGS_DEBUG *\)+=.*|\1+= %{debugcflags}|;
-	s|^\(QMAKE_CXXFLAGS_DEBUG *\)+=.*|\1+= %{debugcflags}|;
-	s|^\(QMAKE_LFLAGS *\)+=.*|\1+= %{rpmldflags}|;
-	' qtbase/mkspecs/common/gcc-base.conf
-
-# define QMAKE_STRIP to true, so we get useful -debuginfo pkgs
-%{__sed} -i -e '
-	s|^\(QMAKE_STRIP *\)=.*|\1= :|;
-	s|^\(QMAKE_STRIPFLAGS_LIB *\)+=.*|\1+= :|;
-	' qtbase/mkspecs/common/linux.conf
-
-%{__sed} -E -i -e '1s,#!\s*/usr/bin/env\s+python3(\s|$),#!%{__python3}\1,' \
-	qtbase/mkspecs/features/uikit/devices.py \
-	qtbase/util/testrunner/qt-testrunner.py
-
-%{__sed} -E -i -e '1s,#!\s*/usr/bin/env\s+node(\s|$),#!/usr/bin/node\1,' \
-	qtwebchannel/examples/webchannel/qwclient/qwclient.js
-
-%{__sed} -E -i -e '1s,#!\s*/usr/bin/env\s+sh(\s|$),#!%{__sh}\1,' \
-	qtdoc/examples/demos/qtjennydemo/qtjenny_general/gradlew
-
-%{__sed} -E -i -e '1s,#!\s*/usr/bin/env\s+bash(\s|$),#!%{__bash}\1,' \
-	qtdoc/examples/demos/qtjennydemo/qtjenny_callback/gradlew \
-	qtdoc/examples/demos/qtjennydemo/qtjenny_baseclass/gradlew
 
 %build
-export LD_LIBRARY_PATH=$(pwd)/build/qtbase/%{_lib}${LD_LIBRARY_PATH:+:${LD_LIBRARY_PATH}}
-# We're using samurai instead of ninja because the latter
-# cannot be told what command line flags to use globally
+# Make sure arg-less sub-invocations will follow our parallel build setting
+export CMAKE_BUILD_PARALLEL_LEVEL="%__jobs"
+%{?with_samurai:export SAMUFLAGS="%{_smp_mflags}"}
+export VERBOSE=1
+export CFLAGS="%{rpmcflags}"
+export CXXFLAGS="%{rpmcxxflags}"
+export LDFLAGS="%{rpmldflags}"
+
 %cmake -B build \
 	-GNinja \
 	%{?with_ibmdb2:-DDB2_INCLUDE_DIR=%{_libdir}/clidriver/include} \
@@ -3835,6 +3754,7 @@ export LD_LIBRARY_PATH=$(pwd)/build/qtbase/%{_lib}${LD_LIBRARY_PATH:+:${LD_LIBRA
 	-DQT_FEATURE_sse4_2=%{__ON_OFF sse42} \
 	-DQT_FEATURE_ssse3=%{__ON_OFF ssse3} \
 	-DQT_FEATURE_statx=%{__ON_OFF statx} \
+	-DQT_FEATURE_qdoc=ON \
 	-DQT_FEATURE_system_doubleconversion=ON \
 	-DQT_FEATURE_system_freetype=ON \
 	-DQT_FEATURE_system_harfbuzz=ON \
@@ -3853,18 +3773,9 @@ export LD_LIBRARY_PATH=$(pwd)/build/qtbase/%{_lib}${LD_LIBRARY_PATH:+:${LD_LIBRA
 	-DQT_FEATURE_xkbcommon=ON \
 	-DQT_GENERATE_SBOM:BOOL=OFF
 
-# Make sure arg-less sub-invocations will follow our parallel build setting
-export CMAKE_BUILD_PARALLEL_LEVEL="%__jobs"
-%{?with_samurai:export SAMUFLAGS="%{_smp_mflags}"}
-export VERBOSE=1
-export CFLAGS="%{rpmcflags}"
-export CXXFLAGS="%{rpmcxxflags}"
-export LDFLAGS="%{rpmldflags}"
-
 %{__cmake} --build build --verbose %{_smp_mflags}
 
 %if %{with doc}
-export QT_PLUGIN_PATH="$(pwd)/build/qtbase/%{_lib}/qt6/plugins"
 %{__cmake} --build build --target docs --verbose %{_smp_mflags}
 %endif
 
@@ -4217,7 +4128,7 @@ rm -rf $RPM_BUILD_ROOT
 %post	-n Qt6Xml -p /sbin/ldconfig
 %postun	-n Qt6Xml -p /sbin/ldconfig
 
-%files -n qt6-qttools
+%files
 %defattr(644,root,root,755)
 # system bindir contains symlinks to qt6dir/bin
 %{_bindir}/pixeltool-qt6
@@ -4293,7 +4204,7 @@ rm -rf $RPM_BUILD_ROOT
 %attr(755,root,root) %{qt6dir}/bin/qdbusviewer
 
 %if %{with doc}
-%files -n qt6-qttools-doc
+%files doc
 %defattr(644,root,root,755)
 %{_docdir}/qt6-doc/qdoc
 %{_docdir}/qt6-doc/qtassistant
@@ -4303,7 +4214,7 @@ rm -rf $RPM_BUILD_ROOT
 %{_docdir}/qt6-doc/qtlinguist
 %{_docdir}/qt6-doc/qtuitools
 
-%files -n qt6-qttools-doc-qch
+%files doc-qch
 %defattr(644,root,root,755)
 %{_docdir}/qt6-doc/qdoc.qch
 %{_docdir}/qt6-doc/qtassistant.qch
@@ -8263,74 +8174,6 @@ rm -rf $RPM_BUILD_ROOT
 %dir %{_docdir}/qt6-doc
 %{_docdir}/qt6-doc/config
 %{_docdir}/qt6-doc/global
-
-%if %{with doc}
-%files doc
-%defattr(644,root,root,755)
-%{_docdir}/qt6-doc/qtdoc
-%{_docdir}/qt6-doc/qmake
-%{_docdir}/qt6-doc/qtcmake
-%{_docdir}/qt6-doc/qtconcurrent
-%{_docdir}/qt6-doc/qtcore
-%{_docdir}/qt6-doc/qtdbus
-%{_docdir}/qt6-doc/qtgui
-%{_docdir}/qt6-doc/qtimageformats
-%{_docdir}/qt6-doc/qtnetwork
-%{_docdir}/qt6-doc/qtopengl
-%{_docdir}/qt6-doc/qtprintsupport
-%{_docdir}/qt6-doc/qtsql
-%{_docdir}/qt6-doc/qttestlib
-%{_docdir}/qt6-doc/qtwidgets
-%{_docdir}/qt6-doc/qtxml
-
-%{_docdir}/qt6-doc/qtgraphs
-%{_docdir}/qt6-doc/qtgrpc
-%{_docdir}/qt6-doc/qthttpserver
-%{_docdir}/qt6-doc/qtlocation
-%{_docdir}/qt6-doc/qtprotobuf
-%{_docdir}/qt6-doc/qtqmlcompiler
-%{_docdir}/qt6-doc/qtqmlnetwork
-%if %{with qtquick3dphysics}
-%{_docdir}/qt6-doc/qtquick3dphysics
-%endif
-%{_docdir}/qt6-doc/qtquickeffectmaker
-%{_docdir}/qt6-doc/qtspatialaudio
-%{_docdir}/qt6-doc/qttexttospeech
-%{_docdir}/qt6-doc/qtwaylandclient
-
-%files doc-qch
-%defattr(644,root,root,755)
-%{_docdir}/qt6-doc/qtdoc.qch
-%{_docdir}/qt6-doc/qmake.qch
-%{_docdir}/qt6-doc/qtcmake.qch
-%{_docdir}/qt6-doc/qtconcurrent.qch
-%{_docdir}/qt6-doc/qtcore.qch
-%{_docdir}/qt6-doc/qtdbus.qch
-%{_docdir}/qt6-doc/qtgui.qch
-%{_docdir}/qt6-doc/qtimageformats.qch
-%{_docdir}/qt6-doc/qtnetwork.qch
-%{_docdir}/qt6-doc/qtopengl.qch
-%{_docdir}/qt6-doc/qtprintsupport.qch
-%{_docdir}/qt6-doc/qtsql.qch
-%{_docdir}/qt6-doc/qttestlib.qch
-%{_docdir}/qt6-doc/qtwidgets.qch
-%{_docdir}/qt6-doc/qtxml.qch
-
-%{_docdir}/qt6-doc/qtgraphs.qch
-%{_docdir}/qt6-doc/qtgrpc.qch
-%{_docdir}/qt6-doc/qthttpserver.qch
-%{_docdir}/qt6-doc/qtlocation.qch
-%{_docdir}/qt6-doc/qtprotobuf.qch
-%{_docdir}/qt6-doc/qtqmlcompiler.qch
-%{_docdir}/qt6-doc/qtqmlnetwork.qch
-%if %{with qtquick3dphysics}
-%{_docdir}/qt6-doc/qtquick3dphysics.qch
-%endif
-%{_docdir}/qt6-doc/qtquickeffectmaker.qch
-%{_docdir}/qt6-doc/qtspatialaudio.qch
-%{_docdir}/qt6-doc/qttexttospeech.qch
-%{_docdir}/qt6-doc/qtwaylandclient.qch
-%endif
 
 %files examples
 %defattr(644,root,root,755)
