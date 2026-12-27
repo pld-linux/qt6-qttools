@@ -276,7 +276,7 @@ mobile and embedded systems without rewriting the source code.
 
 This package contains additional tools for building Qt applications.
 
-%description
+%description -l pl.UTF-8
 Qt to wieloplatformowy szkielet aplikacji i interfejsów użytkownika.
 Przy użyciu Qt można pisać aplikacje powiązane z WWW i wdrażać je w
 systemach biurkowych, przenośnych i wbudowanych bez przepisywania kodu
@@ -653,18 +653,6 @@ DESTDIR=$RPM_BUILD_ROOT %{__cmake} --install build/
 
 %if %{with doc}
 DESTDIR=$RPM_BUILD_ROOT %{__cmake} --build build/ --target install_docs
-
-# win32 only
-%{__rm} -r $RPM_BUILD_ROOT%{_docdir}/qt6-doc/activeqt*
-%{__rm} -r $RPM_BUILD_ROOT%{_docdir}/qt6-doc/qtdoc/activeqt*
-%{__rm} -r $RPM_BUILD_ROOT%{_docdir}/qt6-doc/qtdoc/qt-activex*
-
-# qtopenapi component not built yet (TODO)
-%{__rm} -r $RPM_BUILD_ROOT%{_docdir}/qt6-doc/qtopenapi
-%{__rm} $RPM_BUILD_ROOT%{_docdir}/qt6-doc/qtopenapi.qch
-
-# junk
-%{__rm} -r $RPM_BUILD_ROOT%{qt6dir}/mkspecs/qtdoc_dummy_file.txt
 %endif
 
 # junk
