@@ -287,6 +287,16 @@ Ten pakiet zawiera dodatkowe narzędzia do budowania aplikacji Qt.
 %package -n qt6-doctools
 Summary:	Qt6 doc tools package
 Group:		X11/Development/Tools
+# qdistancefieldgenerator: Core Gui Quick Widgets
+# qdoc: Core, Qml, clang-libs, llvm-libs
+# qhelpgenerator: Core, Gui, Help Sql; sqldriver-sqlite3 to work
+# qtattributionsscanner: Core
+Requires:	Qt6Core = %{version}
+Requires:	Qt6Gui = %{version}
+Requires:	Qt6Help = %{version}
+Requires:	Qt6Qml = %{version}
+Requires:	Qt6Sql = %{version}
+Requires:	Qt6Sql-sqldriver-sqlite3 = %{version}
 
 %description -n qt6-doctools
 Qt6 doc tools package.
@@ -296,16 +306,11 @@ Summary:	Qt documentation browser
 Summary(pl.UTF-8):	Przeglądarka dokumentacji Qt
 Group:		X11/Development/Tools
 # assistant: Core, Gui, Help, Network, PrintSupport, Sql, Widgets
-# qdistancefieldgenerator: Core Gui Quick Widgets
-# qdoc: Core, Qml, clang-libs, llvm-libs
-# qhelpgenerator: Core, Gui, Help Sql; sqldriver-sqlite3 to work
-# qtattributionsscanner: Core
 Requires:	Qt6Core = %{version}
 Requires:	Qt6Gui = %{version}
 Requires:	Qt6Help = %{version}
 Requires:	Qt6Network = %{version}
 Requires:	Qt6PrintSupport = %{version}
-Requires:	Qt6Qml = %{version}
 Requires:	Qt6Sql = %{version}
 Requires:	Qt6Sql-sqldriver-sqlite3 = %{version}
 Requires:	Qt6Widgets = %{version}
