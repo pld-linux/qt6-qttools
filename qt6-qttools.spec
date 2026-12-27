@@ -297,6 +297,7 @@ Requires:	Qt6Help = %{version}
 Requires:	Qt6Qml = %{version}
 Requires:	Qt6Sql = %{version}
 Requires:	Qt6Sql-sqldriver-sqlite3 = %{version}
+Requires:	qt6-doc-common
 
 %description -n qt6-doctools
 Qt6 doc tools package.
