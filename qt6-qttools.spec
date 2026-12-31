@@ -13,105 +13,12 @@
 # Conditional build:
 # -- build targets
 %bcond_without	doc				# Documentation
-%bcond_without	qt3d				# Qt 3d
-%bcond_without	qtquick3d			# Qt Quick3d
-%bcond_without	qtquick3dphysics		# Qt Quick3d Physics
-%bcond_with	qtwebengine			# Qt WebView WebEngine plugin
-# -- features
-%bcond_without	cups				# CUPS printing support
-%bcond_with	directfb			# DirectFB platform support
-%bcond_without	egl				# EGL (EGLFS, minimal EGL) platform support
-%bcond_with	fbx				# Autodesk FBX SDK support (proprietary)
-%bcond_without	gtk				# GTK+ theme integration
-%bcond_without	kerberos5			# KRB5 GSSAPI Support
-%bcond_without	kms				# KMS platform support
-%bcond_without	libinput			# libinput support
-%bcond_with	opengl_desktop			# Use "desktop" OpenGL API
-%bcond_without	openxr				# XR devices support
-%bcond_with	gles				# Use OpenGL ES API
-%bcond_without	pch				# pch (pre-compiled headers) in qmake
-%bcond_without	statx				# build without statx()
-%bcond_with	systemd				# logging to journald
-%bcond_without	tslib				# tslib support
-# -- databases
-%bcond_without	mysql				# MySQL plugin
-%bcond_without	odbc				# unixODBC plugin
-%bcond_without	pgsql				# PostgreSQL plugin
-%bcond_without	sqlite3				# SQLite3 plugin
-%bcond_without	ibase				# ibase (InterBase/Firebird) plugin
-%bcond_with	ibmdb2				# IBM DB2 support
-%bcond_with	oci				# OCI (Oracle) support
-# -- SIMD CPU instructions
-%bcond_with	sse2				# use SSE2 instructions
-%bcond_with	sse3				# use SSE3 instructions (since: Intel middle Pentium4, AMD Athlon64)
-%bcond_with	ssse3				# use SSSE3 instructions (Intel since Core2, Via Nano)
-%bcond_with	sse41				# use SSE4.1 instructions (Intel since middle Core2)
-%bcond_with	sse42				# use SSE4.2 instructions (the same)
-%bcond_with	avx				# use AVX instructions (Intel since Sandy Bridge, AMD since Bulldozer)
-%bcond_with	avx2				# use AVX2 instructions (Intel since Haswell)
 # -- build system
 %bcond_with	samurai				# use ninja instead of samurai
-%bcond_with	bootstrap			# bootstrap build
-
-%if %{with bootstrap}
-%undefine	with_qtwebengine
-%endif
-
-%ifnarch %{ix86} %{x8664} x32 sparc sparcv9 alpha ppc
-%undefine	with_ibase
-%endif
-%ifarch	athlon
-%define		with_3dnow	1
-%endif
-%ifarch athlon pentium3 pentium4 %{x8664} x32
-%define		with_mmx	1
-%endif
-%ifarch pentium4 %{x8664} x32
-%define		with_sse2	1
-%endif
-# QTBUG-36129
-%ifnarch %{arm} aarch64
-%define		with_red_reloc	1
-%endif
-%ifnarch %{x8664} aarch64
-%undefine	with_qtwebengine
-%endif
-%if %{without qtquick3d}
-%undefine	with_qtquick3dphysics
-%endif
-%ifarch %{x86_with_sse} %{arm_with_neon}
-%define		with_simd	1
-%endif
-%ifnarch %{x86_with_sse2} %{arm_with_neon}
-%undefine	with_qtquick3dphysics
-%endif
-%ifarch x32
-%undefine	with_qtquick3dphysics
-%endif
-%define		specflags	%{!?with_simd:-DDISABLE_SIMD -DPFFFT_SIMD_DISABLE}
 
 # cmake autogen (moc/uic/rcc) spawns many threads per job; on high-core
 # machines this exhausts RLIMIT_NPROC and aborts the build. Cap to 16.
 %define		_smp_ncpus_max	16
-
-%define		icu_abi		78
-%define		next_icu_abi	%(echo $((%{icu_abi} + 1)))
-
-%if %{without opengl_desktop} && %{without gles}
-%ifarch %{arm} aarch64
-%define		with_gles		1
-%else
-%define		with_opengl_desktop	1
-%endif
-%endif
-
-%ifarch %{x8664} aarch64 armv7hl armv7hnl pentium4
-%define		with_qml_jit	1
-%endif
-
-%if %{without qtquick3d}
-%undefine	with_openxr
-%endif
 
 Summary:	Development tools for Qt 6
 Summary(pl.UTF-8):	Narzędzia programistyczne dla Qt 6
@@ -123,39 +30,22 @@ Group:		X11/Libraries
 Source0:	https://download.qt.io/official_releases/qt/6.12/%{version}/submodules/qttools-everywhere-src-%{version}.tar.xz
 # Source0-md5:	30152f22cee58785095ce402852893f4
 URL:		https://www.qt.io/
-%{?with_directfb:BuildRequires:	DirectFB-devel}
 BuildRequires:	EGL-devel
-%{?with_ibase:BuildRequires:	Firebird-devel}
 BuildRequires:	GConf2-devel
-%if %{with kms}
-BuildRequires:	Mesa-libgbm-devel
-%endif
 BuildRequires:	OpenGL-devel
-%if %{with kms} || %{with gles}
-BuildRequires:	OpenGLESv2-devel
-%endif
-%{?with_gles:BuildRequires:	OpenGLESv3-devel}
-%{?with_openxr:BuildRequires:	OpenXR-devel >= 1.0.29}
-%{?with_qtwebengine:BuildRequires:	Qt6WebEngine-devel}
 BuildRequires:	Vulkan-Loader-devel
 BuildRequires:	alsa-lib-devel
-%if %{with qt3d} || %{with qtquick3d}
-BuildRequires:	assimp-devel >= 5
-%endif
 BuildRequires:	at-spi2-core-devel
 BuildRequires:	bluez-libs-devel
 # qdoc
 BuildRequires:	clang-devel
 BuildRequires:	cmake >= 3.22
-%{?with_cups:BuildRequires:	cups-devel >= 1.4}
 BuildRequires:	dbus-devel >= 1.2
 BuildRequires:	double-conversion-devel
-%{?with_fbx:BuildRequires:	fbxsdk-devel}
 BuildRequires:	ffmpeg-devel
 BuildRequires:	flite-devel
 BuildRequires:	fontconfig-devel
 BuildRequires:	freetype-devel >= 2.2.0
-%{?with_pch:BuildRequires:	gcc >= 5:4.0}
 BuildRequires:	gdb
 BuildRequires:	glib2-devel >= 1:2.32.0
 BuildRequires:	grpc-devel
@@ -163,23 +53,13 @@ BuildRequires:	gstreamer-devel >= 1.0
 BuildRequires:	gstreamer-gl-devel >= 1.0
 BuildRequires:	gstreamer-plugins-bad-devel >= 1.0
 BuildRequires:	gstreamer-plugins-base-devel >= 1.0
-%{?with_gtk:BuildRequires:	gtk+3-devel >= 3.6}
 BuildRequires:	gypsy-devel
 BuildRequires:	harfbuzz-devel >= 4.3.0
 BuildRequires:	harfbuzz-subset-devel >= 4.3.0
-%{?with_kerberos5:BuildRequires:	heimdal-devel}
 BuildRequires:	hunspell-devel
-%{?with_ibmdb2:BuildRequires:	ibm-db2-clidriver-devel}
 BuildRequires:	jasper-devel
 BuildRequires:	lcms2-devel
 BuildRequires:	libb2-devel
-%if %{with kms}
-BuildRequires:	libdrm-devel
-%endif
-# see dependency on libicu version below
-BuildRequires:	libicu-devel < %{next_icu_abi}
-BuildRequires:	libicu-devel >= %{icu_abi}
-%{?with_libinput:BuildRequires:	libinput-devel}
 BuildRequires:	libjpeg-devel
 BuildRequires:	libmng-devel
 BuildRequires:	libpng-devel >= 2:1.6.0
@@ -191,18 +71,15 @@ BuildRequires:	libxcb-devel >= 1.12
 BuildRequires:	libxml2-devel
 BuildRequires:	minizip-devel
 BuildRequires:	mtdev-devel
-%{?with_mysql:BuildRequires:	mysql-devel}
 %{!?with_samurai:BuildRequires:	ninja >= 1.7.2}
 BuildRequires:	openssl-devel >= 1.1.1
 BuildRequires:	opus-devel >= 1.3.1
-%{?with_oci:BuildRequires:	oracle-instantclient-devel}
 BuildRequires:	pciutils-devel
 BuildRequires:	pcre2-16-devel >= 10.20
 BuildRequires:	pcsc-lite-devel
 BuildRequires:	pipewire-devel >= 0.3
 BuildRequires:	pkgconfig
 BuildRequires:	poppler-cpp-devel
-%{?with_pgsql:BuildRequires:	postgresql-devel}
 BuildRequires:	protobuf-c-devel
 BuildRequires:	protobuf-devel
 BuildRequires:	pulseaudio-devel
@@ -217,12 +94,8 @@ BuildRequires:	rpmbuild(macros) >= 2.047
 BuildRequires:	sed >= 4.0
 BuildRequires:	snappy-devel
 BuildRequires:	speech-dispatcher-devel
-%{?with_sqlite3:BuildRequires:	sqlite3-devel}
-%{?with_systemd:BuildRequires:	systemd-devel}
 BuildRequires:	tar >= 1:1.22
-%{?with_tslib:BuildRequires:	tslib-devel}
 BuildRequires:	udev-devel
-%{?with_odbc:BuildRequires:	unixODBC-devel >= 2.3.0}
 BuildRequires:	wayland-devel >= 1.15
 BuildRequires:	xcb-util-cursor-devel >= 0.1.1
 BuildRequires:	xcb-util-devel >= 0.1.1
@@ -253,17 +126,10 @@ BuildRequires:	Qt6PrintSupport-devel
 BuildRequires:	Qt6Qml-devel
 BuildRequires:	Qt6Widgets-devel
 BuildRequires:	qt6-build
-# androiddeployqt,androidtestrunner: Core
-# pixeltool: Core, Gui, Widgets
-# qtdiag: Core Gui Network OpenGL Widgets
-# qtpaths: Core
-# qtplugininfo: Core
 Requires:	Qt6Core = %{version}
 Requires:	Qt6Gui = %{version}
 Requires:	Qt6Widgets = %{version}
 BuildRoot:	%{tmpdir}/%{name}-%{version}-root-%(id -u -n)
-
-%define		_enable_debug_packages	0
 
 %define		filterout	-flto
 
@@ -287,10 +153,6 @@ Ten pakiet zawiera dodatkowe narzędzia do budowania aplikacji Qt.
 %package -n qt6-doctools
 Summary:	Qt6 doc tools package
 Group:		X11/Development/Tools
-# qdistancefieldgenerator: Core Gui Quick Widgets
-# qdoc: Core, Qml, clang-libs, llvm-libs
-# qhelpgenerator: Core, Gui, Help Sql; sqldriver-sqlite3 to work
-# qtattributionsscanner: Core
 Requires:	Qt6Core = %{version}
 Requires:	Qt6Gui = %{version}
 Requires:	Qt6Help = %{version}
@@ -306,7 +168,6 @@ Qt6 doc tools package.
 Summary:	Qt documentation browser
 Summary(pl.UTF-8):	Przeglądarka dokumentacji Qt
 Group:		X11/Development/Tools
-# assistant: Core, Gui, Help, Network, PrintSupport, Sql, Widgets
 Requires:	Qt6Core = %{version}
 Requires:	Qt6Gui = %{version}
 Requires:	Qt6Help = %{version}
@@ -347,9 +208,6 @@ przy użyciu biblioteki Qt 6.
 Summary:	Translation helper for Qt 6
 Summary(pl.UTF-8):	Aplikacja ułatwiająca tłumaczenie aplikacji opartych na Qt 6
 Group:		X11/Development/Tools
-# lconvert,lrelease*,lupdate-pro: Core
-# linguist: Core, Gui, PrintSupport, UiTools, Widgets
-# lupdate: Core, Qml, clang-libs, llvm-libs
 Requires:	Qt6Core = %{version}
 Requires:	Qt6Gui = %{version}
 Requires:	Qt6PrintSupport = %{version}
@@ -367,8 +225,6 @@ Aplikacja ułatwiająca tłumaczenie aplikacji opartych na Qt 6.
 Summary:	Qt6 DBus tools
 Summary(pl.UTF-8):	Narzędzia Qt6 do magistrali DBus
 Group:		X11/Applications
-# qdbus: Core, DBus, Xml
-# qdbusviewer: Core, DBus, Gui, Widgets, Xml
 Requires:	Qt6Core = %{version}
 Requires:	Qt6DBus = %{version}
 Requires:	Qt6Gui = %{version}
@@ -406,6 +262,18 @@ Qt6 Tools documentation in QCH format.
 
 %description doc-qch -l pl.UTF-8
 Dokumentacja do narzędzi Qt6 w formacie QCH.
+
+%package examples
+Summary:	Qt6 Tools examples
+Summary(pl.UTF-8):	Przykłady do narzędzi Qt6
+Group:		X11/Development/Libraries
+BuildArch:	noarch
+
+%description examples
+Qt6 Tools examples.
+
+%description examples -l pl.UTF-8
+Przykłady do narzędzi Qt6.
 
 %package -n Qt6Designer
 Summary:	Qt6 Designer libraries
@@ -553,13 +421,8 @@ export LDFLAGS="%{rpmldflags}"
 
 %cmake -B build \
 	-GNinja \
-	%{?with_ibmdb2:-DDB2_INCLUDE_DIR=%{_libdir}/clidriver/include} \
 	-DBUILD_SHARED_LIBS=ON \
 	-DBUILD_WITH_PCH=%{__ON_OFF pch} \
-	-DBUILD_qt3d=%{__ON_OFF qt3d} \
-	-DBUILD_qtquick3d=%{__ON_OFF qtquick3d} \
-	-DBUILD_qtquick3dphysics=%{__ON_OFF qtquick3dphysics} \
-	-DBUILD_qtwebengine=OFF \
 	%{?with_samurai:-DCMAKE_MAKE_PROGRAM:FILEPATH=/usr/bin/samu} \
 	-DCMAKE_INSTALL_PREFIX=%{_prefix} \
 	-DINSTALL_ARCHDATADIR=%{qt6dir} \
@@ -576,65 +439,12 @@ export LDFLAGS="%{rpmldflags}"
 	-DINSTALL_SYSCONFDIR=%{_sysconfdir}/qt6 \
 	-DINSTALL_TRANSLATIONSDIR=%{_datadir}/qt6/translations \
 	%{?with_samurai:-DNinja_EXECUTABLE:FILEPATH=/usr/bin/samu} \
-	%{?with_oci:-DOracle_INCLUDE_DIR=%{_includedir}/oracle/client} \
 	-DQT_BUILD_EXAMPLES=OFF \
 	-DQT_DISABLE_RPATH=TRUE \
 	-DQT_NO_FEATURE_AUTO_RESET=ON \
-	-DQT_FEATURE_accessibility=ON \
-	-DQT_FEATURE_avx2=%{__ON_OFF avx2} \
-	-DQT_FEATURE_avx=%{__ON_OFF avx} \
-	-DQT_FEATURE_cups=%{__ON_OFF cups} \
-	-DQT_FEATURE_dbus_linked=ON \
-	-DQT_FEATURE_directfb=%{__ON_OFF directfb} \
-	-DQT_FEATURE_eglfs=%{__ON_OFF egl} \
-	-DQT_FEATURE_enable_new_dtags=ON \
-	-DQT_FEATURE_fontconfig=ON \
-	-DQT_FEATURE_glib=ON \
-	-DQT_FEATURE_gtk3=%{__ON_OFF gtk} \
-	-DQT_FEATURE_icu=ON \
-	-DQT_FEATURE_journald=%{__ON_OFF systemd} \
-	-DQT_FEATURE_kms=%{__ON_OFF kms} \
-	-DQT_FEATURE_libinput=%{__ON_OFF libinput} \
-	-DQT_FEATURE_opengl_desktop=%{__ON_OFF opengl_desktop} \
-	-DQT_FEATURE_opengles2=%{__ON_OFF gles} \
-	-DQT_FEATURE_openssl_linked=ON \
-	-DQT_FEATURE_qml_jit=%{__ON_OFF qml_jit} \
-	-DQT_FEATURE_quick3dxr_openxr=%{__ON_OFF openxr} \
-	-DQT_FEATURE_reduce_relocations=%{__ON_OFF red_reloc} \
-	-DQT_FEATURE_relocatable=OFF \
-	-DQT_FEATURE_rpath=OFF \
-	-DQT_FEATURE_separate_debug_info=OFF \
-	-DQT_FEATURE_sql_db2=%{__ON_OFF ibmdb2} \
-	-DQT_FEATURE_sql_ibase=%{__ON_OFF ibase} \
-	-DQT_FEATURE_sql_mysql=%{__ON_OFF mysql} \
-	-DQT_FEATURE_sql_oci=%{__ON_OFF oci} \
-	-DQT_FEATURE_sql_odbc=%{__ON_OFF odbc} \
-	-DQT_FEATURE_sql_psql=%{__ON_OFF pgsql} \
-	-DQT_FEATURE_sql_sqlite=%{__ON_OFF sqlite3} \
-	-DQT_FEATURE_sse2=%{__ON_OFF sse2} \
-	-DQT_FEATURE_sse3=%{__ON_OFF sse3} \
-	-DQT_FEATURE_sse4_1=%{__ON_OFF sse41} \
-	-DQT_FEATURE_sse4_2=%{__ON_OFF sse42} \
-	-DQT_FEATURE_ssse3=%{__ON_OFF ssse3} \
-	-DQT_FEATURE_statx=%{__ON_OFF statx} \
-	-DQT_FEATURE_qdoc=ON \
-	-DQT_FEATURE_system_doubleconversion=ON \
-	-DQT_FEATURE_system_freetype=ON \
-	-DQT_FEATURE_system_harfbuzz=ON \
-	-DQT_FEATURE_system_jpeg=ON \
-	-DQT_FEATURE_system_libjpeg=ON \
-	-DQT_FEATURE_system_libpng=ON \
-	%{?with_openxr:-DQT_FEATURE_system_openxr=ON} \
-	-DQT_FEATURE_system_pcre2=ON \
-	-DQT_FEATURE_system_png=ON \
-	-DQT_FEATURE_system_sqlite=ON \
-	-DQT_FEATURE_system_zlib=ON \
-	-DQT_FEATURE_tslib=%{__ON_OFF tslib} \
-	-DQT_FEATURE_use_gold_linker=ON \
-	-DQT_FEATURE_xcb=ON \
-	-DQT_FEATURE_xcb_sm=ON \
-	-DQT_FEATURE_xkbcommon=ON \
-	-DQT_GENERATE_SBOM:BOOL=OFF
+	-DQT_GENERATE_SBOM:BOOL=OFF \
+	-DQT_FEATURE_kmap2qmap=ON \
+	-DQT_FEATURE_qdoc=ON
 
 %{__cmake} --build build --verbose %{_smp_mflags}
 
@@ -645,9 +455,6 @@ export LDFLAGS="%{rpmldflags}"
 %install
 rm -rf $RPM_BUILD_ROOT
 install -d $RPM_BUILD_ROOT{%{_sysconfdir}/qt6,%{_bindir},%{_pkgconfigdir},%{qt6dir}/libexec}
-
-# for QtSolutions (qtlockedfile, qtsingleapplication, etc)
-install -d $RPM_BUILD_ROOT%{_includedir}/qt6/QtSolutions
 
 DESTDIR=$RPM_BUILD_ROOT %{__cmake} --install build/
 
@@ -664,7 +471,6 @@ DESTDIR=$RPM_BUILD_ROOT %{__cmake} --build build/ --target install_docs
 	$RPM_BUILD_ROOT%{_pkgconfigdir}/*.pc
 
 # symlinks in system bin dir
-cd $RPM_BUILD_ROOT%{_bindir}
 for prog in \
 assistant \
 designer \
@@ -682,16 +488,19 @@ qdbusviewer \
 qdistancefieldgenerator \
 qdoc \
 qtdiag \
-qtplugininfo ; do
-	ln -sf ../%{_lib}/qt6/bin/${prog} ${prog}-qt6
+qtplugininfo \
+; do
+	ln -sfr $RPM_BUILD_ROOT%{qt6dir}/bin/${prog} $RPM_BUILD_ROOT%{_bindir}/${prog}-qt6
 done
 for prog in \
 qhelpgenerator \
 qtattributionsscanner \
 ; do
-	ln -sf ../%{_lib}/qt6/libexec/${prog} ${prog}-qt6
+	ln -sfr $RPM_BUILD_ROOT%{qt6dir}/libexec/${prog} $RPM_BUILD_ROOT%{_bindir}/${prog}-qt6
 done
-cd -
+
+mkdir -p $RPM_BUILD_ROOT%{_examplesdir}/%{name}
+cp -a examples/* $RPM_BUILD_ROOT%{_examplesdir}/%{name}
 
 %clean
 rm -rf $RPM_BUILD_ROOT
@@ -711,7 +520,7 @@ rm -rf $RPM_BUILD_ROOT
 %{_bindir}/pixeltool-qt6
 %{_bindir}/qtdiag-qt6
 %{_bindir}/qtplugininfo-qt6
-#%attr(755,root,root) %{qt6dir}/bin/kmap2qmap
+%attr(755,root,root) %{qt6dir}/bin/kmap2qmap
 %attr(755,root,root) %{qt6dir}/bin/pixeltool
 %attr(755,root,root) %{qt6dir}/bin/qtdiag
 %attr(755,root,root) %{qt6dir}/bin/qtdiag6
@@ -800,6 +609,10 @@ rm -rf $RPM_BUILD_ROOT
 %{_docdir}/qt6-doc/qtlinguist.qch
 %{_docdir}/qt6-doc/qtuitools.qch
 %endif
+
+%files examples
+%defattr(644,root,root,755)
+%{_examplesdir}/%{name}
 
 %files -n Qt6Designer
 %defattr(644,root,root,755)
